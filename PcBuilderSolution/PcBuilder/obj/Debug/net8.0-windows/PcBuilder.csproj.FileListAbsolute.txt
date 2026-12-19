@@ -1,0 +1,16 @@
+C:\Users\Nathan-PC\Documents\PROJECTS\PcBuilderSolution\PcBuilder\bin\Debug\net8.0-windows\PcBuilder.exe
+C:\Users\Nathan-PC\Documents\PROJECTS\PcBuilderSolution\PcBuilder\bin\Debug\net8.0-windows\PcBuilder.deps.json
+C:\Users\Nathan-PC\Documents\PROJECTS\PcBuilderSolution\PcBuilder\bin\Debug\net8.0-windows\PcBuilder.runtimeconfig.json
+C:\Users\Nathan-PC\Documents\PROJECTS\PcBuilderSolution\PcBuilder\bin\Debug\net8.0-windows\PcBuilder.runtimeconfig.dev.json
+C:\Users\Nathan-PC\Documents\PROJECTS\PcBuilderSolution\PcBuilder\bin\Debug\net8.0-windows\PcBuilder.dll
+C:\Users\Nathan-PC\Documents\PROJECTS\PcBuilderSolution\PcBuilder\bin\Debug\net8.0-windows\PcBuilder.pdb
+C:\Users\Nathan-PC\Documents\PROJECTS\PcBuilderSolution\PcBuilder\obj\Debug\net8.0-windows\PcBuilder.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Nathan-PC\Documents\PROJECTS\PcBuilderSolution\PcBuilder\obj\Debug\net8.0-windows\PcBuilder.AssemblyInfoInputs.cache
+C:\Users\Nathan-PC\Documents\PROJECTS\PcBuilderSolution\PcBuilder\obj\Debug\net8.0-windows\PcBuilder.AssemblyInfo.cs
+C:\Users\Nathan-PC\Documents\PROJECTS\PcBuilderSolution\PcBuilder\obj\Debug\net8.0-windows\PcBuilder.csproj.CoreCompileInputs.cache
+C:\Users\Nathan-PC\Documents\PROJECTS\PcBuilderSolution\PcBuilder\obj\Debug\net8.0-windows\PcBuilder.dll
+C:\Users\Nathan-PC\Documents\PROJECTS\PcBuilderSolution\PcBuilder\obj\Debug\net8.0-windows\refint\PcBuilder.dll
+C:\Users\Nathan-PC\Documents\PROJECTS\PcBuilderSolution\PcBuilder\obj\Debug\net8.0-windows\PcBuilder.pdb
+C:\Users\Nathan-PC\Documents\PROJECTS\PcBuilderSolution\PcBuilder\obj\Debug\net8.0-windows\PcBuilder.genruntimeconfig.cache
+C:\Users\Nathan-PC\Documents\PROJECTS\PcBuilderSolution\PcBuilder\obj\Debug\net8.0-windows\ref\PcBuilder.dll
+C:\Users\Nathan-PC\Documents\PROJECTS\PcBuilderSolution\PcBuilder\obj\Debug\net8.0-windows\PcBuilder.csproj.Up2Date
