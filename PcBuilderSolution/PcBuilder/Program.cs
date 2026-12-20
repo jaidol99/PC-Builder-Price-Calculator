@@ -6,6 +6,7 @@ internal static class Program
     static void Main()
     {
         ApplicationConfiguration.Initialize();
+        Theme.SetDark(SettingsStore.Load().DarkMode);   // remember the last theme
         Application.Run(new MainForm());
     }
 }

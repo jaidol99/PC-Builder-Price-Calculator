@@ -1,5 +1,8 @@
 #**PC Builder Price Calculator**
-<img width="884" height="549" alt="image" src="https://github.com/user-attachments/assets/6739fa58-9761-4862-8fc7-66ab614dce61" />
+<img width="1133" height="550" alt="image" src="https://github.com/user-attachments/assets/d10db2da-781e-4d29-8209-a6d3110dd746" />
+
+<img width="1136" height="552" alt="image" src="https://github.com/user-attachments/assets/0441cba6-5916-4b22-a7d6-f8e2067b0e88" />
+
 
 # PC Builder
 
@@ -13,7 +16,10 @@ A Windows desktop app made with C# and Windows Forms that helps you plan a PC bu
 - **Edit** price and quantity directly in the table
 - **Save and import** your build as a `.pcbuild` file (JSON format)
 - **Unsaved changes warning** before you start a new build, open another file, or close the app
-  <img width="884" height="550" alt="image" src="https://github.com/user-attachments/assets/bba78ac5-76f8-40ee-bc92-9579e5103a4a" />
+- **Dark Mode** UI Dark mode for easy visualization
+- **API Price Search** Market prices using serpapi
+ <img width="1018" height="474" alt="image" src="https://github.com/user-attachments/assets/d29b008d-30d0-4239-9dbf-ef71e293e3ec" />
+
 
 
 ## Requirements

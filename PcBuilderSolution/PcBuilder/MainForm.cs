@@ -4,199 +4,150 @@ using System.Text.Json;
 
 namespace PcBuilder;
 
-public class MainForm : Form
+// The layout of this form lives in MainForm.Designer.cs, so you can
+// edit it visually: double-click MainForm.cs in Solution Explorer.
+public partial class MainForm : Form
 {
     private static readonly CultureInfo Peso = new("en-PH");
     private static readonly JsonSerializerOptions JsonOpts = new() { WriteIndented = true };
 
     private readonly BindingList<PartItem> _items = new();
-    private readonly DataGridView _grid = new();
-    private readonly TextBox _txtBuildName = new();
-    private readonly ComboBox _cboCategory = new();
-    private readonly TextBox _txtName = new();
-    private readonly NumericUpDown _numPrice = new();
-    private readonly NumericUpDown _numQty = new();
-    private readonly Label _lblTotal = new();
-    private readonly Label _lblCount = new();
-
     private string? _currentFile;
     private bool _dirty;
 
     public MainForm()
     {
-        Text = "PC Builder - Price Calculator";
-        Size = new Size(900, 560);
-        MinimumSize = new Size(780, 460);
-        StartPosition = FormStartPosition.CenterScreen;
+        InitializeComponent();
 
-        BuildUi();
+        cboCategory.SelectedIndex = 0;
+        grid.AutoGenerateColumns = false;   // columns are defined in the Designer
+        grid.DataSource = _items;
         _items.ListChanged += (_, _) => { _dirty = true; RefreshTotals(); };
+
+        tsbDarkMode.Checked = Theme.IsDark;
+        Theme.Apply(this);
+        Theme.Changed += OnThemeChanged;
+        FormClosed += (_, _) => Theme.Changed -= OnThemeChanged;
+
         RefreshTotals();
         _dirty = false;
     }
 
-    // ---------- UI ----------
-    private void BuildUi()
+    private void OnThemeChanged() => Theme.Apply(this);
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
     {
-        // Toolbar
-        var tool = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden };
-        tool.Items.Add(MakeButton("New", (_, _) => NewBuild()));
-        tool.Items.Add(MakeButton("Open / Import...", (_, _) => OpenBuild()));
-        tool.Items.Add(MakeButton("Save", (_, _) => SaveBuild(false)));
-        tool.Items.Add(MakeButton("Save As...", (_, _) => SaveBuild(true)));
-        tool.Items.Add(new ToolStripSeparator());
-        tool.Items.Add(MakeButton("Remove Selected (out of stock)", (_, _) => RemoveSelected()));
-        tool.Items.Add(MakeButton("Clear All", (_, _) => ClearAll()));
-
-        // Build name row
-        var namePanel = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(8, 8, 8, 0) };
-        namePanel.Controls.Add(new Label { Text = "Build name:", AutoSize = true, Margin = new Padding(0, 6, 4, 0) });
-        _txtBuildName.Text = "My PC Build";
-        _txtBuildName.Width = 260;
-        _txtBuildName.TextChanged += (_, _) => _dirty = true;
-        namePanel.Controls.Add(_txtBuildName);
-
-        // Add-component row
-        var add = new GroupBox { Text = "Add component", Dock = DockStyle.Top, Height = 72, Padding = new Padding(8) };
-        var addFlow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
-
-        _cboCategory.DropDownStyle = ComboBoxStyle.DropDownList;
-        _cboCategory.Items.AddRange(new object[]
-        {
-            "CPU", "Motherboard", "RAM", "GPU", "Storage (SSD/HDD)",
-            "Power Supply", "Case", "CPU Cooler", "Case Fans", "Monitor", "Peripherals", "Other"
-        });
-        _cboCategory.SelectedIndex = 0;
-        _cboCategory.Width = 130;
-
-        _txtName.Width = 220;
-        _numPrice.DecimalPlaces = 2;
-        _numPrice.Maximum = 10_000_000;
-        _numPrice.ThousandsSeparator = true;
-        _numPrice.Width = 110;
-        _numQty.Minimum = 1;
-        _numQty.Maximum = 99;
-        _numQty.Value = 1;
-        _numQty.Width = 50;
-
-        var btnAdd = new Button { Text = "Add", AutoSize = true };
-        btnAdd.Click += (_, _) => AddComponent();
-        AcceptButton = btnAdd;
-
-        addFlow.Controls.AddRange(new Control[]
-        {
-            Lbl("Category:"), _cboCategory,
-            Lbl("Name:"), _txtName,
-            Lbl("Price (₱):"), _numPrice,
-            Lbl("Qty:"), _numQty,
-            btnAdd
-        });
-        add.Controls.Add(addFlow);
-
-        // Grid
-        _grid.Dock = DockStyle.Fill;
-        _grid.AutoGenerateColumns = true;
-        _grid.DataSource = _items;
-        _grid.AllowUserToAddRows = false;
-        _grid.AllowUserToDeleteRows = false;
-        _grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        _grid.MultiSelect = true;
-        _grid.RowHeadersVisible = false;
-        _grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-        _grid.DataBindingComplete += (_, _) => FormatGrid();
-        _grid.CellEndEdit += (_, _) => { _dirty = true; _grid.Invalidate(); RefreshTotals(); };
-        _grid.DataError += (_, e) =>
-        {
-            MessageBox.Show("Invalid value. Please enter a valid number.", "Invalid input",
-                MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            e.ThrowException = false;
-        };
-
-        // Bottom total bar
-        var bottom = new Panel { Dock = DockStyle.Bottom, Height = 46 };
-        _lblCount.AutoSize = true;
-        _lblCount.Location = new Point(12, 14);
-        _lblTotal.AutoSize = false;
-        _lblTotal.Dock = DockStyle.Right;
-        _lblTotal.Width = 360;
-        _lblTotal.TextAlign = ContentAlignment.MiddleRight;
-        _lblTotal.Font = new Font(Font.FontFamily, 14f, FontStyle.Bold);
-        _lblTotal.Padding = new Padding(0, 0, 12, 0);
-        bottom.Controls.Add(_lblCount);
-        bottom.Controls.Add(_lblTotal);
-
-        // Order matters for docking: Fill first, then others.
-        Controls.Add(_grid);
-        Controls.Add(bottom);
-        Controls.Add(add);
-        Controls.Add(namePanel);
-        Controls.Add(tool);
-
-        FormClosing += (_, e) =>
-        {
-            if (!ConfirmDiscard()) e.Cancel = true;
-        };
+        if (!ConfirmDiscard()) e.Cancel = true;
+        base.OnFormClosing(e);
     }
 
-    private static Label Lbl(string text) =>
-        new() { Text = text, AutoSize = true, Margin = new Padding(8, 6, 2, 0) };
+    // ---------- Event handlers (wired in the Designer) ----------
+    private void tsbNew_Click(object? sender, EventArgs e) => NewBuild();
+    private void tsbOpen_Click(object? sender, EventArgs e) => OpenBuild();
+    private void tsbSave_Click(object? sender, EventArgs e) => SaveBuild(false);
+    private void tsbSaveAs_Click(object? sender, EventArgs e) => SaveBuild(true);
+    private void tsbRemove_Click(object? sender, EventArgs e) => RemoveSelected();
+    private void tsbClear_Click(object? sender, EventArgs e) => ClearAll();
+    private void tsbSettings_Click(object? sender, EventArgs e) => OpenSettings();
+    private void btnAdd_Click(object? sender, EventArgs e) => AddComponent();
+    private void btnSearch_Click(object? sender, EventArgs e) => SearchOnline();
+    private void txtBuildName_TextChanged(object? sender, EventArgs e) => _dirty = true;
 
-    private static ToolStripButton MakeButton(string text, EventHandler onClick)
+    private void tsbDarkMode_Click(object? sender, EventArgs e)
     {
-        var b = new ToolStripButton(text) { DisplayStyle = ToolStripItemDisplayStyle.Text };
-        b.Click += onClick;
-        return b;
+        Theme.SetDark(tsbDarkMode.Checked);   // raises Changed -> re-applies the theme
+        try
+        {
+            var settings = SettingsStore.Load();
+            settings.DarkMode = Theme.IsDark;
+            SettingsStore.Save(settings);
+        }
+        catch { /* not critical if the setting can't be saved */ }
     }
 
-    private void FormatGrid()
+    private void grid_CellEndEdit(object? sender, DataGridViewCellEventArgs e)
     {
-        if (_grid.Columns.Count == 0) return;
-        _grid.Columns[nameof(PartItem.Price)].DefaultCellStyle.Format = "N2";
-        _grid.Columns[nameof(PartItem.Price)].HeaderText = "Price (₱)";
-        _grid.Columns[nameof(PartItem.Subtotal)].DefaultCellStyle.Format = "N2";
-        _grid.Columns[nameof(PartItem.Subtotal)].HeaderText = "Subtotal (₱)";
-        _grid.Columns[nameof(PartItem.Subtotal)].ReadOnly = true;
-        _grid.Columns[nameof(PartItem.Quantity)].HeaderText = "Qty";
-        _grid.Columns[nameof(PartItem.Quantity)].FillWeight = 40;
-        _grid.Columns[nameof(PartItem.Name)].FillWeight = 160;
+        _dirty = true;
+        grid.Invalidate();
+        RefreshTotals();
+    }
+
+    private void grid_DataError(object? sender, DataGridViewDataErrorEventArgs e)
+    {
+        MessageBox.Show("Invalid value. Please enter a valid number.", "Invalid input",
+            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        e.ThrowException = false;
     }
 
     // ---------- Actions ----------
     private void AddComponent()
     {
-        var name = _txtName.Text.Trim();
+        var name = txtName.Text.Trim();
         if (name.Length == 0)
         {
             MessageBox.Show("Please enter a component name.", "Missing name",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
-            _txtName.Focus();
+            txtName.Focus();
             return;
         }
 
         _items.Add(new PartItem
         {
-            Category = _cboCategory.Text,
+            Category = cboCategory.Text,
             Name = name,
-            Price = _numPrice.Value,
-            Quantity = (int)_numQty.Value
+            Price = numPrice.Value,
+            Quantity = (int)numQty.Value
         });
 
-        _txtName.Clear();
-        _numPrice.Value = 0;
-        _numQty.Value = 1;
-        _txtName.Focus();
+        txtName.Clear();
+        numPrice.Value = 0;
+        numQty.Value = 1;
+        txtName.Focus();
+    }
+
+    // Opens the online price search. The chosen product fills the name and price
+    // boxes, so you can still pick the category and quantity before clicking Add.
+    private void SearchOnline()
+    {
+        var settings = SettingsStore.Load();
+        if (string.IsNullOrWhiteSpace(settings.SerpApiKey))
+        {
+            MessageBox.Show("To search online prices, enter your SerpApi key first.", "API key needed",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (!OpenSettings()) return;
+            settings = SettingsStore.Load();
+            if (string.IsNullOrWhiteSpace(settings.SerpApiKey)) return;
+        }
+
+        using var dlg = new PriceSearchForm(settings, txtName.Text.Trim());
+        if (dlg.ShowDialog(this) != DialogResult.OK || dlg.Selected is null) return;
+
+        txtName.Text = dlg.Selected.Title;
+        if (dlg.Selected.Price.HasValue)
+            numPrice.Value = Math.Min(numPrice.Maximum, Math.Max(0, dlg.Selected.Price.Value));
+        else
+            MessageBox.Show("This result has no price listed. Please type the price yourself.", "No price",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    private bool OpenSettings()
+    {
+        using var dlg = new SettingsForm(SettingsStore.Load());
+        if (dlg.ShowDialog(this) != DialogResult.OK) return false;
+        SettingsStore.Save(dlg.Settings);
+        return true;
     }
 
     private void RemoveSelected()
     {
-        if (_grid.SelectedRows.Count == 0)
+        if (grid.SelectedRows.Count == 0)
         {
             MessageBox.Show("Select one or more components to remove.", "Nothing selected",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
-        var toRemove = _grid.SelectedRows.Cast<DataGridViewRow>()
+        var toRemove = grid.SelectedRows.Cast<DataGridViewRow>()
             .Select(r => r.DataBoundItem as PartItem)
             .Where(p => p != null).Cast<PartItem>().ToList();
 
@@ -220,8 +171,8 @@ public class MainForm : Form
     {
         var total = _items.Sum(i => i.Subtotal);
         var parts = _items.Sum(i => i.Quantity);
-        _lblTotal.Text = $"Total: {total.ToString("C2", Peso)}";
-        _lblCount.Text = $"{_items.Count} component(s), {parts} piece(s)";
+        lblTotal.Text = $"Total: {total.ToString("C2", Peso)}";
+        lblCount.Text = $"{_items.Count} component(s), {parts} piece(s)";
     }
 
     // ---------- File handling ----------
@@ -237,7 +188,7 @@ public class MainForm : Form
     {
         if (!ConfirmDiscard()) return;
         _items.Clear();
-        _txtBuildName.Text = "My PC Build";
+        txtBuildName.Text = "My PC Build";
         _currentFile = null;
         _dirty = false;
     }
@@ -250,7 +201,7 @@ public class MainForm : Form
             using var dlg = new SaveFileDialog
             {
                 Filter = "PC Build files (*.pcbuild)|*.pcbuild|JSON files (*.json)|*.json",
-                FileName = string.IsNullOrWhiteSpace(_txtBuildName.Text) ? "MyBuild" : _txtBuildName.Text.Trim()
+                FileName = string.IsNullOrWhiteSpace(txtBuildName.Text) ? "MyBuild" : txtBuildName.Text.Trim()
             };
             if (dlg.ShowDialog() != DialogResult.OK) return;
             path = dlg.FileName;
@@ -258,7 +209,7 @@ public class MainForm : Form
 
         try
         {
-            var data = new BuildFile { BuildName = _txtBuildName.Text.Trim(), Items = _items.ToList() };
+            var data = new BuildFile { BuildName = txtBuildName.Text.Trim(), Items = _items.ToList() };
             File.WriteAllText(path, JsonSerializer.Serialize(data, JsonOpts));
             _currentFile = path;
             _dirty = false;
@@ -297,7 +248,7 @@ public class MainForm : Form
             _items.RaiseListChangedEvents = true;
             _items.ResetBindings();
 
-            _txtBuildName.Text = data.BuildName;
+            txtBuildName.Text = data.BuildName;
             _currentFile = dlg.FileName;
             RefreshTotals();
             _dirty = false;
