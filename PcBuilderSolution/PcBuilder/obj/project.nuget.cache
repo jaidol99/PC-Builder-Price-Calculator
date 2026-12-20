@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "/DSOTkpzFLE=",
+  "dgSpecHash": "xhA4G2J/OfI=",
   "success": true,
-  "projectFilePath": "C:\\Users\\Nathan-PC\\Documents\\PROJECTS\\PcBuilderSolution\\PcBuilder\\PcBuilder.csproj",
+  "projectFilePath": "D:\\DEV PROJECTS\\PcBuilderSolution\\PcBuilder\\PcBuilder.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\Nathan-PC\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.34\\microsoft.windowsdesktop.app.ref.8.0.34.nupkg.sha512",
     "C:\\Users\\Nathan-PC\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.34\\microsoft.netcore.app.ref.8.0.34.nupkg.sha512",

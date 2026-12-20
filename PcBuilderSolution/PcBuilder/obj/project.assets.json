@@ -13,11 +13,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Nathan-PC\\Documents\\PROJECTS\\PcBuilderSolution\\PcBuilder\\PcBuilder.csproj",
+      "projectUniqueName": "D:\\DEV PROJECTS\\PcBuilderSolution\\PcBuilder\\PcBuilder.csproj",
       "projectName": "PcBuilder",
-      "projectPath": "C:\\Users\\Nathan-PC\\Documents\\PROJECTS\\PcBuilderSolution\\PcBuilder\\PcBuilder.csproj",
+      "projectPath": "D:\\DEV PROJECTS\\PcBuilderSolution\\PcBuilder\\PcBuilder.csproj",
       "packagesPath": "C:\\Users\\Nathan-PC\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Nathan-PC\\Documents\\PROJECTS\\PcBuilderSolution\\PcBuilder\\obj\\",
+      "outputPath": "D:\\DEV PROJECTS\\PcBuilderSolution\\PcBuilder\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\Nathan-PC\\AppData\\Roaming\\NuGet\\NuGet.Config",
